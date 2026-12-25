@@ -1,0 +1,783 @@
+/* ============================================================================
+   Tide - a Bootstrap 5.3 theme
+   Restyles stock Bootstrap through CSS variables and a handful of component
+   selectors. Nine palettes, each with a light and a dark mode.
+
+   Load AFTER bootstrap.min.css:
+     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+     <link rel="stylesheet" href="theme.css">
+
+   On <html>: data-bs-theme="light" | "dark" picks the mode, and the optional
+   data-tide-palette="harbor" | "graphite" | "dune" | "kelp" | "urchin" | "abyss" |
+   "beacon" | "anemone" picks a palette (Tide when absent). Beacon and Anemone
+   carry their own status colors, chosen to stay apart for color-blind readers.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;450;500;600;650;700&display=swap');
+
+/* ---- Palette tokens ------------------------------------------------------
+   Tide is the default palette. Every color below passes WCAG AA for the way
+   the theme uses it; run `node scripts/contrast.mjs theme.css` after a change. */
+
+/* Tide - warm paper, coral by day, blue by night */
+:root,
+[data-bs-theme="light"] {
+  --tide-bg:                #f7f5f2;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #f0ede8;
+  --tide-list-hover:        #faf8f5;
+  --tide-border:            #e7e2da;
+  --tide-border2:           #8f8b83;
+  --tide-ink:               #1e1b17;
+  --tide-sub:               #6b6459;
+  --tide-faint:             #766f65;
+  --tide-accent:            #b64509;
+  --tide-accent-rgb:        182,69,9;
+  --tide-accent-hover:      #a03d08;
+  --tide-accent-hover-rgb:  160,61,8;
+  --tide-accent-soft:       #fdece3;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #22303e;
+  --tide-shadow:            0 1px 2px rgba(40,30,20,.06), 0 0 0 1px rgba(40,30,20,.03);
+
+  /* Status colors, shared by every palette */
+  --tide-ok:                #15764b;
+  --tide-ok-rgb:            21,118,75;
+  --tide-warn:              #885e11;
+  --tide-warn-rgb:          136,94,17;
+  --tide-danger:            #b83c37;
+  --tide-danger-rgb:        184,60,55;
+
+  /* Check mark and switch knobs. Bootstrap draws these as SVG data URIs, which
+     cannot read custom properties, so the same values are written out in the
+     form rules below; the checker verifies they match. */
+  --tide-check-fg:          #ffffff;
+  --tide-knob:              #7a7a7a;
+  --tide-status-fg:         #ffffff;   /* text on a success or danger button */
+
+  /* Log pane, dark in both modes */
+  --tide-log-bg:            #0c0e12;
+  --tide-log-border:        #23262d;
+  --tide-log-ink:           #d7dae1;
+  --tide-log-time:          #747d87;
+  --tide-log-proc:          #6ca4f8;
+  --tide-log-warn:          #d6a54a;
+  --tide-log-err:           #e8756e;
+
+  /* Map onto Bootstrap */
+  --bs-body-bg: var(--tide-bg);
+  --bs-body-color: var(--tide-ink);
+  --bs-secondary-color: var(--tide-sub);
+  --bs-tertiary-color: var(--tide-faint);
+  --bs-emphasis-color: var(--tide-ink);
+  --bs-border-color: var(--tide-border);
+  --bs-primary: var(--tide-accent);
+  --bs-primary-rgb: var(--tide-accent-rgb);
+  --bs-link-color: var(--tide-accent);
+  --bs-link-color-rgb: var(--tide-accent-rgb);
+  --bs-link-hover-color: var(--tide-accent-hover);
+  --bs-link-hover-color-rgb: var(--tide-accent-hover-rgb);
+  --bs-tertiary-bg: var(--tide-surface2);
+  --bs-secondary-bg: var(--tide-surface2);
+  --bs-font-sans-serif: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-font-monospace: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bs-border-radius: .5rem;
+  --bs-border-radius-sm: .375rem;
+  --bs-border-radius-lg: .625rem;
+  --bs-border-radius-xl: .875rem;
+}
+
+[data-bs-theme="dark"] {
+  --tide-bg:                #0f1114;
+  --tide-surface:           #16181d;
+  --tide-surface2:          #1c1f25;
+  --tide-list-hover:        #1c1f25;
+  --tide-border:            #262a31;
+  --tide-border2:           #63676e;
+  --tide-ink:               #e9ebee;
+  --tide-sub:               #9aa1ad;
+  --tide-faint:             #7c838e;
+  --tide-accent:            #6ca4f8;
+  --tide-accent-rgb:        108,164,248;
+  --tide-accent-hover:      #8fbcff;
+  --tide-accent-hover-rgb:  143,188,255;
+  --tide-accent-soft:       #16233a;
+  --tide-accent-fg:         #0f1114;
+  --tide-masthead:          #1f2124;
+  --tide-shadow:            0 1px 2px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.04);
+
+  --tide-ok:                #3fb37f;
+  --tide-ok-rgb:            63,179,127;
+  --tide-warn:              #d6a54a;
+  --tide-warn-rgb:          214,165,74;
+  --tide-danger:            #e8756e;
+  --tide-danger-rgb:        232,117,110;
+
+  /* Check mark and switch knobs. Bootstrap draws these as SVG data URIs, which
+     cannot read custom properties, so the same values are written out in the
+     form rules below; the checker verifies they match. */
+  --tide-check-fg:          #0f1114;
+  --tide-knob:              #9a9a9a;
+  --tide-status-fg:         #0f1114;
+
+  /* Map onto Bootstrap */
+  --bs-body-bg: var(--tide-bg);
+  --bs-body-color: var(--tide-ink);
+  --bs-secondary-color: var(--tide-sub);
+  --bs-tertiary-color: var(--tide-faint);
+  --bs-emphasis-color: #fff;
+  --bs-border-color: var(--tide-border);
+  --bs-primary: var(--tide-accent);
+  --bs-primary-rgb: var(--tide-accent-rgb);
+  --bs-link-color: var(--tide-accent);
+  --bs-link-color-rgb: var(--tide-accent-rgb);
+  --bs-link-hover-color: var(--tide-accent-hover);
+  --bs-link-hover-color-rgb: var(--tide-accent-hover-rgb);
+  --bs-tertiary-bg: var(--tide-surface2);
+  --bs-secondary-bg: var(--tide-surface2);
+}
+
+/* ---- Alternative palettes ------------------------------------------------
+   Pick one with data-tide-palette on the same element as data-bs-theme:
+     <html data-bs-theme="dark" data-tide-palette="harbor">
+   A palette's dark block must set every token its light block sets. */
+
+/* Harbor - cool fog, deep teal */
+[data-tide-palette="harbor"] {
+  --tide-bg:                #f3f6f8;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #e9eef2;
+  --tide-list-hover:        #f9fbfc;
+  --tide-border:            #dce3e9;
+  --tide-border2:           #878d93;
+  --tide-ink:               #15202a;
+  --tide-sub:               #566473;
+  --tide-faint:             #67707b;
+  --tide-accent:            #0d6f7b;
+  --tide-accent-rgb:        13,111,123;
+  --tide-accent-hover:      #0b626c;
+  --tide-accent-hover-rgb:  11,98,108;
+  --tide-accent-soft:       #e3eff0;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #0f2a36;
+}
+[data-tide-palette="harbor"][data-bs-theme="dark"] {
+  --tide-bg:                #0c1316;
+  --tide-surface:           #121b1f;
+  --tide-surface2:          #182329;
+  --tide-list-hover:        #182329;
+  --tide-border:            #233139;
+  --tide-border2:           #5b6971;
+  --tide-ink:               #e4edf0;
+  --tide-sub:               #91a4ad;
+  --tide-faint:             #77858d;
+  --tide-accent:            #4cc3d1;
+  --tide-accent-rgb:        76,195,209;
+  --tide-accent-hover:      #6dd0db;
+  --tide-accent-hover-rgb:  109,208,219;
+  --tide-accent-soft:       #1a3238;
+  --tide-accent-fg:         #0f1114;
+  --tide-masthead:          #0a181e;
+}
+
+/* Graphite - neutral grey, violet */
+[data-tide-palette="graphite"] {
+  --tide-bg:                #f5f5f6;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #ececee;
+  --tide-list-hover:        #fafafa;
+  --tide-border:            #e1e1e4;
+  --tide-border2:           #8b8b8e;
+  --tide-ink:               #18181b;
+  --tide-sub:               #5c5c66;
+  --tide-faint:             #6f6f75;
+  --tide-accent:            #5b46d1;
+  --tide-accent-rgb:        91,70,209;
+  --tide-accent-hover:      #4c39b8;
+  --tide-accent-hover-rgb:  76,57,184;
+  --tide-accent-soft:       #ebe9f9;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #1c1c21;
+}
+[data-tide-palette="graphite"][data-bs-theme="dark"] {
+  --tide-bg:                #0e0e10;
+  --tide-surface:           #17171a;
+  --tide-surface2:          #1e1e22;
+  --tide-list-hover:        #1e1e22;
+  --tide-border:            #2a2a2f;
+  --tide-border2:           #65656b;
+  --tide-ink:               #ececef;
+  --tide-sub:               #a0a0a9;
+  --tide-faint:             #818188;
+  --tide-accent:            #a596f7;
+  --tide-accent-rgb:        165,150,247;
+  --tide-accent-hover:      #b7abf9;
+  --tide-accent-hover-rgb:  183,171,249;
+  --tide-accent-soft:       #2b2939;
+  --tide-accent-fg:         #0f1114;
+  --tide-masthead:          #1b1b1f;
+}
+
+/* Dune - sand and amber */
+[data-tide-palette="dune"] {
+  --tide-bg:                #faf6ef;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #f2ebdf;
+  --tide-list-hover:        #fcfaf6;
+  --tide-border:            #e8dfcf;
+  --tide-border2:           #968d7e;
+  --tide-ink:               #221a10;
+  --tide-sub:               #6e604c;
+  --tide-faint:             #7a6f5e;
+  --tide-accent:            #a64b06;
+  --tide-accent-rgb:        166,75,6;
+  --tide-accent-hover:      #8c3f05;
+  --tide-accent-hover-rgb:  140,63,5;
+  --tide-accent-soft:       #f4e9e1;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #33261a;
+}
+[data-tide-palette="dune"][data-bs-theme="dark"] {
+  --tide-bg:                #12100c;
+  --tide-surface:           #1a1712;
+  --tide-surface2:          #221e17;
+  --tide-list-hover:        #221e17;
+  --tide-border:            #2f2a21;
+  --tide-border2:           #6b665d;
+  --tide-ink:               #efe9df;
+  --tide-sub:               #aaa08f;
+  --tide-faint:             #878073;
+  --tide-accent:            #f0a74a;
+  --tide-accent-rgb:        240,167,74;
+  --tide-accent-hover:      #f3b86b;
+  --tide-accent-hover-rgb:  243,184,107;
+  --tide-accent-soft:       #382b1a;
+  --tide-accent-fg:         #0f1114;
+  --tide-masthead:          #211c15;
+}
+
+/* Kelp - sea glass, olive green */
+[data-tide-palette="kelp"] {
+  --tide-bg:                #f4f7f2;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #e9efe6;
+  --tide-list-hover:        #f9fbf8;
+  --tide-border:            #dbe4d7;
+  --tide-border2:           #889085;
+  --tide-ink:               #172117;
+  --tide-sub:               #55655a;
+  --tide-faint:             #68736a;
+  --tide-accent:            #486f1c;
+  --tide-accent-rgb:        72,111,28;
+  --tide-accent-hover:      #3f6219;
+  --tide-accent-hover-rgb:  63,98,25;
+  --tide-accent-soft:       #e8f1dc;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #16291c;
+}
+[data-tide-palette="kelp"][data-bs-theme="dark"] {
+  --tide-bg:                #0c140f;
+  --tide-surface:           #121c15;
+  --tide-surface2:          #18241b;
+  --tide-list-hover:        #18241b;
+  --tide-border:            #223227;
+  --tide-border2:           #5b6a5f;
+  --tide-ink:               #e4efe6;
+  --tide-sub:               #93a898;
+  --tide-faint:             #75877b;
+  --tide-accent:            #a3d55c;
+  --tide-accent-rgb:        163,213,92;
+  --tide-accent-hover:      #b7e07c;
+  --tide-accent-hover-rgb:  183,224,124;
+  --tide-accent-soft:       #22331a;
+  --tide-accent-fg:         #0c140f;
+  --tide-masthead:          #0b1a11;
+}
+
+/* Urchin - shell pink, magenta */
+[data-tide-palette="urchin"] {
+  --tide-bg:                #f8f4f6;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #f0e9ed;
+  --tide-list-hover:        #fcf9fa;
+  --tide-border:            #e6dce1;
+  --tide-border2:           #948a8f;
+  --tide-ink:               #22161c;
+  --tide-sub:               #6a5861;
+  --tide-faint:             #786b72;
+  --tide-accent:            #b02a6b;
+  --tide-accent-rgb:        176,42,107;
+  --tide-accent-hover:      #95225a;
+  --tide-accent-hover-rgb:  149,34,90;
+  --tide-accent-soft:       #f8e6ee;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #321a27;
+}
+[data-tide-palette="urchin"][data-bs-theme="dark"] {
+  --tide-bg:                #140e11;
+  --tide-surface:           #1c1418;
+  --tide-surface2:          #251b20;
+  --tide-list-hover:        #251b20;
+  --tide-border:            #33262d;
+  --tide-border2:           #6e6167;
+  --tide-ink:               #f0e6ea;
+  --tide-sub:               #ad9aa3;
+  --tide-faint:             #8a7d84;
+  --tide-accent:            #f283b6;
+  --tide-accent-rgb:        242,131,182;
+  --tide-accent-hover:      #f5a0c7;
+  --tide-accent-hover-rgb:  245,160,199;
+  --tide-accent-soft:       #3a1f2c;
+  --tide-accent-fg:         #140e11;
+  --tide-masthead:          #21161b;
+}
+
+/* Abyss - pale mist, deep indigo */
+[data-tide-palette="abyss"] {
+  --tide-bg:                #f3f5fa;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #e8ecf5;
+  --tide-list-hover:        #f9fafd;
+  --tide-border:            #dae0ee;
+  --tide-border2:           #878c9a;
+  --tide-ink:               #131a2b;
+  --tide-sub:               #525d78;
+  --tide-faint:             #687083;
+  --tide-accent:            #2f4fc4;
+  --tide-accent-rgb:        47,79,196;
+  --tide-accent-hover:      #2741a6;
+  --tide-accent-hover-rgb:  39,65,166;
+  --tide-accent-soft:       #e5eafa;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #121a3a;
+}
+[data-tide-palette="abyss"][data-bs-theme="dark"] {
+  --tide-bg:                #0a0d18;
+  --tide-surface:           #101422;
+  --tide-surface2:          #161b2c;
+  --tide-list-hover:        #161b2c;
+  --tide-border:            #222941;
+  --tide-border2:           #5b637b;
+  --tide-ink:               #e6e9f5;
+  --tide-sub:               #969fb9;
+  --tide-faint:             #798096;
+  --tide-accent:            #7f9cff;
+  --tide-accent-rgb:        127,156,255;
+  --tide-accent-hover:      #9bb2ff;
+  --tide-accent-hover-rgb:  155,178,255;
+  --tide-accent-soft:       #1a2447;
+  --tide-accent-fg:         #0a0d18;
+  --tide-masthead:          #0d1124;
+}
+
+/* ---- Palettes for color vision deficiency ---------------------------------
+   These two also set ok / warn / danger, picked so the accent and the three
+   status colors stay at least 0.1 apart (OKLab) under protanopia, deuteranopia
+   and tritanopia. --tide-cvd-safe makes the checker enforce that. */
+
+/* Beacon - clear sky, signal blue, with status colors that stay apart for color-blind readers */
+[data-tide-palette="beacon"] {
+  --tide-bg:                #f4f6f9;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #e9edf3;
+  --tide-list-hover:        #f9fafc;
+  --tide-border:            #dbe1ea;
+  --tide-border2:           #888d96;
+  --tide-ink:               #141b26;
+  --tide-sub:               #545f70;
+  --tide-faint:             #68707c;
+  --tide-accent:            #235fe2;
+  --tide-accent-rgb:        35,95,226;
+  --tide-accent-hover:      #1e52c2;
+  --tide-accent-hover-rgb:  30,82,194;
+  --tide-accent-soft:       #e9effc;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #14233b;
+  --tide-ok:                #0b3e12;
+  --tide-ok-rgb:            11,62,18;
+  --tide-warn:              #645c14;
+  --tide-warn-rgb:          100,92,20;
+  --tide-danger:            #8d1071;
+  --tide-danger-rgb:        141,16,113;
+  --tide-cvd-safe:          1;
+}
+[data-tide-palette="beacon"][data-bs-theme="dark"] {
+  --tide-bg:                #0c1016;
+  --tide-surface:           #12171f;
+  --tide-surface2:          #181e28;
+  --tide-list-hover:        #181e28;
+  --tide-border:            #232b38;
+  --tide-border2:           #5e6673;
+  --tide-ink:               #e6eaf0;
+  --tide-sub:               #97a2b3;
+  --tide-faint:             #798290;
+  --tide-accent:            #8ca7f7;
+  --tide-accent-rgb:        140,167,247;
+  --tide-accent-hover:      #a1b7f8;
+  --tide-accent-hover-rgb:  161,183,248;
+  --tide-accent-soft:       #272f44;
+  --tide-accent-fg:         #0c1016;
+  --tide-masthead:          #0e141d;
+  --tide-ok:                #69f4f0;
+  --tide-ok-rgb:            105,244,240;
+  --tide-warn:              #e1c74f;
+  --tide-warn-rgb:          225,199,79;
+  --tide-danger:            #d87876;
+  --tide-danger-rgb:        216,120,118;
+  --tide-cvd-safe:          1;
+}
+
+/* Anemone - pale lilac, violet, with status colors that stay apart for color-blind readers */
+[data-tide-palette="anemone"] {
+  --tide-bg:                #f7f5fa;
+  --tide-surface:           #ffffff;
+  --tide-surface2:          #eeeaf4;
+  --tide-list-hover:        #fbfafd;
+  --tide-border:            #e2dcec;
+  --tide-border2:           #908a99;
+  --tide-ink:               #1c1626;
+  --tide-sub:               #5f566e;
+  --tide-faint:             #746d80;
+  --tide-accent:            #692fc1;
+  --tide-accent-rgb:        105,47,193;
+  --tide-accent-hover:      #5a28a6;
+  --tide-accent-hover-rgb:  90,40,166;
+  --tide-accent-soft:       #f0eaf9;
+  --tide-accent-fg:         #ffffff;
+  --tide-masthead:          #261a3d;
+  --tide-ok:                #0b267d;
+  --tide-ok-rgb:            11,38,125;
+  --tide-warn:              #663305;
+  --tide-warn-rgb:          102,51,5;
+  --tide-danger:            #b72d6b;
+  --tide-danger-rgb:        183,45,107;
+  --tide-cvd-safe:          1;
+}
+[data-tide-palette="anemone"][data-bs-theme="dark"] {
+  --tide-bg:                #100d16;
+  --tide-surface:           #17131f;
+  --tide-surface2:          #1e1928;
+  --tide-list-hover:        #1e1928;
+  --tide-border:            #2b2438;
+  --tide-border2:           #686178;
+  --tide-ink:               #ece8f2;
+  --tide-sub:               #a59db3;
+  --tide-faint:             #837c8e;
+  --tide-accent:            #a782e0;
+  --tide-accent-rgb:        167,130,224;
+  --tide-accent-hover:      #b799e6;
+  --tide-accent-hover-rgb:  183,153,230;
+  --tide-accent-soft:       #2f2640;
+  --tide-accent-fg:         #100d16;
+  --tide-masthead:          #150f20;
+  --tide-ok:                #94d0f4;
+  --tide-ok-rgb:            148,208,244;
+  --tide-warn:              #ecdf68;
+  --tide-warn-rgb:          236,223,104;
+  --tide-danger:            #ec8e78;
+  --tide-danger-rgb:        236,142,120;
+  --tide-cvd-safe:          1;
+}
+
+/* ---- Base: fonts + "swell" background motif ------------------------------ */
+body {
+  font-family: var(--bs-font-sans-serif);
+  background-color: var(--tide-bg);
+  background-image: radial-gradient(150% 62% at 50% 0%, var(--tide-accent-soft) 0%, transparent 56%);
+  background-attachment: fixed;
+  color: var(--tide-ink);
+  letter-spacing: -0.003em;
+}
+code, kbd, pre, samp, .font-monospace, .text-mono { font-family: var(--bs-font-monospace); }
+h1,h2,h3,h4,h5,h6, .fw-semibold { letter-spacing: -0.015em; }
+
+/* ---- Cards: subtle elevation, soft corners ------------------------------- */
+.card {
+  --bs-card-bg: var(--tide-surface);
+  --bs-card-border-color: var(--tide-border);
+  --bs-card-border-radius: var(--bs-border-radius);
+  box-shadow: var(--tide-shadow);
+}
+.card-header, .card-footer {
+  --bs-card-cap-bg: transparent;
+  border-color: var(--tide-border);
+  font-weight: 600;
+}
+
+/* ---- Buttons: soft radius, grain finish, glow hover ---------------------- */
+.btn { --bs-btn-border-radius: var(--bs-border-radius-sm); font-weight: 550; letter-spacing: -0.005em; transition: box-shadow .16s ease, transform .08s ease, background-color .16s ease; }
+/* press: primary scales to .96 on active, the rest nudge down */
+.btn-primary:active { transform: scale(.96); }
+.btn:not(.btn-primary):active { transform: translateY(1px); }
+
+.btn-primary {
+  --bs-btn-bg: var(--tide-accent);
+  --bs-btn-border-color: var(--tide-accent);
+  --bs-btn-color: var(--tide-accent-fg);
+  --bs-btn-hover-bg: var(--tide-accent);
+  --bs-btn-hover-border-color: var(--tide-accent);
+  --bs-btn-hover-color: var(--tide-accent-fg);
+  --bs-btn-active-bg: var(--tide-accent);
+  --bs-btn-active-border-color: var(--tide-accent);
+  --bs-btn-active-color: var(--tide-accent-fg);
+  --bs-btn-disabled-bg: var(--tide-accent);
+  --bs-btn-disabled-border-color: var(--tide-accent);
+  --bs-btn-disabled-color: var(--tide-accent-fg);
+  position: relative;
+  /* GRAIN finish: 135deg tint + fine noise, overlay+soft-light blend, ambient shadow */
+  background-image: linear-gradient(135deg, rgba(255,255,255,.12), rgba(0,0,0,.12)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: auto, 110px 110px;
+  background-blend-mode: overlay, soft-light;
+  box-shadow: 0 1px 1px rgba(0,0,0,.12), 0 8px 18px -8px rgba(0,0,0,.4);
+}
+/* GLOW hover: tight accent-soft ring + slight brightness, all buttons */
+.btn-primary:hover,
+.btn-success:hover, .btn-danger:hover, .btn-warning:hover,
+.btn-secondary:hover, .btn-outline-primary:hover {
+  box-shadow: 0 0 0 3px var(--tide-accent-soft);
+  filter: brightness(1.04);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--tide-accent);
+  --bs-btn-border-color: var(--tide-border2);
+  --bs-btn-hover-bg: var(--tide-accent-soft);
+  --bs-btn-hover-border-color: var(--tide-accent);
+  --bs-btn-hover-color: var(--tide-accent);
+  --bs-btn-active-bg: var(--tide-accent);
+  --bs-btn-active-color: var(--tide-accent-fg);
+}
+.btn-secondary {
+  --bs-btn-bg: var(--tide-surface);
+  --bs-btn-border-color: var(--tide-border2);
+  --bs-btn-color: var(--tide-ink);
+  --bs-btn-hover-bg: var(--tide-surface2);
+  --bs-btn-hover-border-color: var(--tide-border2);
+  --bs-btn-hover-color: var(--tide-ink);
+}
+
+/* Success and danger buttons follow the status tokens, so they change with the mode and the palette */
+.btn-success {
+  --bs-btn-bg: var(--tide-ok); --bs-btn-border-color: var(--tide-ok); --bs-btn-color: var(--tide-status-fg);
+  --bs-btn-hover-bg: var(--tide-ok); --bs-btn-hover-border-color: var(--tide-ok); --bs-btn-hover-color: var(--tide-status-fg);
+  --bs-btn-active-bg: var(--tide-ok); --bs-btn-active-border-color: var(--tide-ok); --bs-btn-active-color: var(--tide-status-fg);
+  --bs-btn-disabled-bg: var(--tide-ok); --bs-btn-disabled-border-color: var(--tide-ok); --bs-btn-disabled-color: var(--tide-status-fg);
+}
+.btn-danger {
+  --bs-btn-bg: var(--tide-danger); --bs-btn-border-color: var(--tide-danger); --bs-btn-color: var(--tide-status-fg);
+  --bs-btn-hover-bg: var(--tide-danger); --bs-btn-hover-border-color: var(--tide-danger); --bs-btn-hover-color: var(--tide-status-fg);
+  --bs-btn-active-bg: var(--tide-danger); --bs-btn-active-border-color: var(--tide-danger); --bs-btn-active-color: var(--tide-status-fg);
+  --bs-btn-disabled-bg: var(--tide-danger); --bs-btn-disabled-border-color: var(--tide-danger); --bs-btn-disabled-color: var(--tide-status-fg);
+}
+
+/* ---- Focus ring: accent ------------------------------------------------- */
+.btn:focus-visible,
+.form-control:focus, .form-select:focus, .form-check-input:focus,
+.page-link:focus, .nav-link:focus-visible, .dropdown-item:focus {
+  border-color: var(--tide-accent);
+  /* accent-soft ring + 1px accent edge */
+  box-shadow: 0 0 0 3px var(--tide-accent-soft), 0 0 0 1px var(--tide-accent);
+  /* transparent outline: invisible here, drawn by forced-colors mode, which drops box shadows */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.form-check-input { border-color: var(--tide-border2); }
+.form-check-input:checked,
+.form-check-input[type="checkbox"]:indeterminate { background-color: var(--tide-accent); border-color: var(--tide-accent); }
+/* Switch knobs and check marks: --tide-knob and --tide-check-fg, written out (see the tokens) */
+.form-switch .form-check-input:not(:checked) { --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%237a7a7a'/%3e%3c/svg%3e"); }
+[data-bs-theme="dark"] .form-switch .form-check-input:not(:checked):not(:focus),
+[data-bs-theme="dark"] .form-switch .form-check-input:not(:checked):focus { --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%239a9a9a'/%3e%3c/svg%3e"); }
+[data-bs-theme="dark"] .form-switch .form-check-input:checked { --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%230f1114'/%3e%3c/svg%3e"); }
+[data-bs-theme="dark"] .form-check-input:checked[type="checkbox"] { --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%230f1114' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e"); }
+[data-bs-theme="dark"] .form-check-input:checked[type="radio"] { --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%230f1114'/%3e%3c/svg%3e"); }
+[data-bs-theme="dark"] .form-check-input[type="checkbox"]:indeterminate { --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%230f1114' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/%3e%3c/svg%3e"); }
+
+/* ---- Forms -------------------------------------------------------------- */
+.form-control, .form-select, .input-group-text {
+  background-color: var(--tide-bg);
+  border-color: var(--tide-border2);   /* control edge: 3:1 against bg and surface */
+  border-radius: var(--bs-border-radius-sm);
+  color: var(--tide-ink);
+}
+.form-control::placeholder { color: var(--tide-faint); }
+.form-label { font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--tide-faint); }
+
+/* ---- Navbar: filled "masthead" ------------------------------------------ */
+.navbar.masthead {
+  background-color: var(--tide-masthead) !important;
+  box-shadow: var(--tide-shadow);
+}
+.navbar.masthead .navbar-brand,
+.navbar.masthead .nav-link { color: rgba(255,255,255,.86); }
+.navbar.masthead .nav-link:hover,
+.navbar.masthead .nav-link.active { color: #fff; }
+.navbar.masthead .navbar-brand { font-weight: 650; letter-spacing: -0.01em; }
+/* the accent is too dark to ring a control on the masthead, so focus is white there */
+.navbar.masthead .navbar-brand:focus-visible, .navbar.masthead .nav-link:focus-visible,
+.navbar.masthead .btn:focus-visible, .navbar.masthead .navbar-toggler:focus-visible,
+.navbar.masthead .form-select:focus, .navbar.masthead .form-control:focus {
+  border-color: #fff;
+  border-radius: var(--bs-border-radius-sm);
+  box-shadow: 0 0 0 1px #fff, 0 0 0 4px rgba(255,255,255,.3);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.navbar.masthead {
+  --bs-navbar-toggler-border-color: rgba(255,255,255,.6);
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23fff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+/* keep focused and targeted content clear of a sticky masthead */
+html:has(.navbar.masthead.sticky-top), html:has(.navbar.masthead.fixed-top) { scroll-padding-top: 4.5rem; }
+.navbar.masthead .badge.text-bg-pro {
+  background: rgba(255,255,255,.16); color:#fff; font-family: var(--bs-font-monospace);
+  font-weight:600; letter-spacing:.08em; font-size:.62rem;
+}
+
+/* ---- Badges: rounded, tinted -------------------------------------------- */
+.badge { --bs-badge-border-radius: .5rem; font-weight: 600; letter-spacing: .01em; padding: .38em .62em; }
+.badge.text-bg-primary { background-color: var(--tide-accent) !important; color: var(--tide-accent-fg) !important; }
+.badge.tint-ok      { background: rgba(var(--tide-ok-rgb),.14);     color: var(--tide-ok); }
+.badge.tint-warn    { background: rgba(var(--tide-warn-rgb),.16);   color: var(--tide-warn); }
+.badge.tint-danger  { background: rgba(var(--tide-danger-rgb),.14); color: var(--tide-danger); }
+.badge.tint-neutral { background: var(--tide-surface2); color: var(--tide-sub); }
+
+/* ---- Nav pills / tabs ---------------------------------------------------- */
+.nav-pills .nav-link { color: var(--tide-sub); border-radius: var(--bs-border-radius-sm); font-weight:550; }
+.nav-pills .nav-link.active { background-color: var(--tide-accent); color: var(--tide-accent-fg); }
+.nav-underline .nav-link { color: var(--tide-sub); font-weight:550; }
+.nav-underline .nav-link.active { color: var(--tide-ink); --bs-nav-underline-border-color: var(--tide-accent); }
+.nav-tabs { --bs-nav-tabs-border-color: var(--tide-border); }
+.nav-tabs .nav-link.active { background: var(--tide-surface); border-color: var(--tide-border) var(--tide-border) var(--tide-surface); color: var(--tide-ink); }
+
+/* ---- Tables, list groups, dropdowns ------------------------------------- */
+.table { --bs-table-bg: transparent; --bs-table-border-color: var(--tide-border); }
+.table > :not(caption) > * > * { border-bottom-color: var(--tide-border); }
+thead th { color: var(--tide-faint); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; font-weight: 600; }
+.list-group { --bs-list-group-border-color: var(--tide-border); --bs-list-group-bg: var(--tide-surface); border-radius: var(--bs-border-radius); }
+.list-group-item.active { background-color: var(--tide-accent); border-color: var(--tide-accent); color: var(--tide-accent-fg); }
+.dropdown-menu {
+  --bs-dropdown-bg: var(--tide-surface);
+  --bs-dropdown-border-color: var(--tide-border);
+  --bs-dropdown-border-radius: var(--bs-border-radius);
+  --bs-dropdown-link-hover-bg: var(--tide-surface2);
+  --bs-dropdown-link-active-bg: var(--tide-accent);
+  --bs-dropdown-link-active-color: var(--tide-accent-fg);
+  box-shadow: 0 12px 32px rgba(0,0,0,.14);
+}
+
+/* ---- Alerts ------------------------------------------------------------- */
+.alert { border-radius: var(--bs-border-radius); border-width: 1px; }
+.alert-primary { background: var(--tide-accent-soft); border-color: rgba(var(--tide-accent-rgb),.4); color: var(--tide-ink); }
+
+/* ---- Progress ----------------------------------------------------------- */
+.progress { background-color: var(--tide-surface2); border-radius: 99px; }
+.progress-bar { background-color: var(--tide-accent); }
+
+/* ---- Modals & toasts ---------------------------------------------------- */
+.modal-content, .toast, .offcanvas {
+  background-color: var(--tide-surface);
+  border-color: var(--tide-border);
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: 0 20px 60px rgba(0,0,0,.28);
+}
+.modal-header, .modal-footer, .toast-header { border-color: var(--tide-border); }
+
+/* ---- Misc --------------------------------------------------------------- */
+hr { border-color: var(--tide-border); opacity: 1; }
+.text-muted, .text-secondary { color: var(--tide-sub) !important; }
+.text-success { color: var(--tide-ok) !important; }
+.text-warning { color: var(--tide-warn) !important; }
+.text-danger  { color: var(--tide-danger) !important; }
+.border { border-color: var(--tide-border) !important; }
+.bg-body-tertiary { background-color: var(--tide-surface2) !important; }
+.text-mono-accent { font-family: var(--bs-font-monospace); color: var(--tide-accent); }
+
+/* ============================================================================
+   Extended coverage - conventions on top of stock Bootstrap
+   ========================================================================== */
+
+/* Segmented control (btn-group toggle) */
+.btn-group.segmented .btn { --bs-btn-bg: transparent; --bs-btn-border-color: var(--tide-border2); --bs-btn-color: var(--tide-sub); font-weight:550; }
+.btn-group.segmented .btn-check:checked + .btn { background: var(--tide-accent); color: var(--tide-accent-fg); border-color: var(--tide-accent); box-shadow:none; }
+
+/* Busy button: shimmer. Set aria-busy="true" (or .is-busy) and ignore activation while busy. */
+@keyframes tide-shimmer { 0%{background-position:-160px 0} 100%{background-position:220px 0} }
+.btn.is-busy, .btn[aria-busy="true"] { position:relative; pointer-events:none; }
+@media (prefers-reduced-motion: no-preference) { .btn.is-busy, .btn[aria-busy="true"] { color:transparent !important; } }
+.btn.is-busy::after, .btn[aria-busy="true"]::after { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.38) 50%, transparent 80%); background-size:160px 100%; animation:tide-shimmer 1s linear infinite; }
+
+/* Hover highlight for rows and cards */
+.tide-hover { transition: background-color .14s ease, box-shadow .14s ease, transform .14s ease; }
+.tide-hover:hover { background-color: var(--tide-list-hover); }
+
+/* Responsive card grid */
+.tide-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:14px; }
+
+/* Skeleton placeholders inherit the surface tokens */
+.placeholder { background-color: var(--tide-faint); border-radius:4px; opacity:.35; }
+
+/* Log pane (stays dark in both modes) */
+.log-pane { background:var(--tide-log-bg); border:1px solid var(--tide-log-border); border-radius:.5rem; color:var(--tide-log-ink); font-family:var(--bs-font-monospace); font-size:.75rem; line-height:1.75; padding:14px 16px; max-height:260px; overflow:auto; }
+.log-pane .t{color:var(--tide-log-time);} .log-pane .p{color:var(--tide-log-proc);} .log-pane .w{color:var(--tide-log-warn);} .log-pane .e{color:var(--tide-log-err);}
+.log-toolbar .dot { width:8px;height:8px;border-radius:50%;background:var(--tide-ok);display:inline-block; animation:tide-pulse 1.6s ease 3; } /* three pulses, under 5s (SC 2.2.2) */
+@keyframes tide-pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* Login message banner */
+.login-banner { background: var(--tide-surface2); border:1px solid var(--tide-border); border-radius:.5rem; padding:8px 12px; font-size:.8125rem; color: var(--tide-sub); white-space:pre-line; }
+
+/* Form validation states in accent/danger/ok tokens */
+.form-control.is-invalid, .form-select.is-invalid { border-color: var(--tide-danger); }
+.invalid-feedback { color: var(--tide-danger); }
+.form-control.is-valid, .form-select.is-valid { border-color: var(--tide-ok); }
+.valid-feedback { color: var(--tide-ok); }
+
+/* Breadcrumb / pagination / accordion / range / spinners in theme tokens */
+.breadcrumb { --bs-breadcrumb-divider-color: var(--tide-faint); font-size:.85rem; }
+.breadcrumb-item.active { color: var(--tide-sub); }
+.breadcrumb-item a { color: var(--tide-accent); text-decoration:none; }
+.page-link { color: var(--tide-accent); background: var(--tide-surface); border-color: var(--tide-border); }
+.page-item.active .page-link { background: var(--tide-accent); border-color: var(--tide-accent); color: var(--tide-accent-fg); }
+.page-item.disabled .page-link { color: var(--tide-faint); background: var(--tide-surface); border-color: var(--tide-border); }
+.accordion { --bs-accordion-bg: var(--tide-surface); --bs-accordion-border-color: var(--tide-border); --bs-accordion-btn-focus-box-shadow: 0 0 0 3px rgba(var(--tide-accent-rgb),.28); --bs-accordion-active-bg: var(--tide-accent-soft); --bs-accordion-active-color: var(--tide-ink); --bs-accordion-border-radius: var(--bs-border-radius); }
+.accordion-button:not(.collapsed)::after { filter: none; }
+.form-range::-webkit-slider-thumb { background: var(--tide-accent); }
+.form-range::-moz-range-thumb { background: var(--tide-accent); }
+.spinner-border, .spinner-grow { color: var(--tide-accent); }
+.tooltip { --bs-tooltip-bg: var(--tide-masthead); --bs-tooltip-color: #fff; }
+.popover { --bs-popover-bg: var(--tide-surface); --bs-popover-border-color: var(--tide-border); --bs-popover-header-bg: var(--tide-surface2); }
+.offcanvas { --bs-offcanvas-bg: var(--tide-surface); }
+footer.tide-footer { border-top:1px solid var(--tide-border); color: var(--tide-sub); font-size:.85rem; }
+
+/* Underline tabs - native .nav-underline tuned (markup stays stock) */
+.nav-underline { border-bottom:1px solid var(--tide-border); --bs-nav-underline-gap:0; }
+.nav-underline .nav-link { padding:8px 12px 9px; font-size:.84375rem; font-weight:550; color:var(--tide-sub); border-bottom:2px solid transparent; margin-bottom:-1px; border-radius:0; }
+.nav-underline .nav-link:hover { color:var(--tide-ink); }
+.nav-underline .nav-link.active { color:var(--tide-ink); background:transparent; border-bottom-color:var(--tide-accent); }
+
+/* Settings sidebar - native .nav.flex-column.nav-pills, inset accent bar
+   (scoped to .settings-nav so the horizontal filled-pill demo elsewhere is unaffected) */
+.settings-nav.nav-pills { gap:2px; --bs-nav-pills-border-radius:0; }
+.settings-nav .nav-link { text-align:left; color:var(--tide-sub); font-weight:450; border-radius:0 6px 6px 0; padding:8.5px 12px; box-shadow:inset 2px 0 0 transparent; }
+.settings-nav .nav-link:hover { color:var(--tide-ink); }
+.settings-nav .nav-link.active { background:var(--tide-surface2); color:var(--tide-ink); font-weight:600; box-shadow:inset 2px 0 0 var(--tide-accent); }
+.settings-nav .nav-link.text-danger { color:var(--tide-danger) !important; }
+.settings-nav .nav-link.text-danger.active { background:rgba(var(--tide-danger-rgb),.08); box-shadow:inset 2px 0 0 var(--tide-danger); }
+
+/* Motion: the shimmer and pulse are decorative, so they stop for people who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tide-hover { transition: none; }
+  .btn-primary:active, .btn:not(.btn-primary):active { transform: none; }
+  /* the label stays visible under a still sheen */
+  .btn.is-busy::after, .btn[aria-busy="true"]::after { animation: none; background: rgba(255,255,255,.22); }
+  .log-toolbar .dot { animation: none; }
+}
+
+/* Forced colors (Windows high contrast): box shadows and background colors are
+   dropped, so states drawn with them get a system-color equivalent */
+@media (forced-colors: active) {
+  .btn-primary { background-image: none; }
+  .nav-underline .nav-link.active { border-bottom-color: Highlight; }
+  .settings-nav .nav-link.active { border-left: 2px solid Highlight; }
+  .btn-group.segmented .btn-check:checked + .btn, .nav-pills .nav-link.active,
+  .page-item.active .page-link, .list-group-item.active { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+}
