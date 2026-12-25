@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Rewrites the generated regions of README.md and WCAG.md from theme.css.
+// Rewrites the generated regions of README.md and WCAG.md from theme.css,
+// and the color chips in swatches/ that the readme's palette tables show.
 //
 //   node scripts/docs.mjs          rewrite in place
 //   node scripts/docs.mjs --check  change nothing; exit 1 if a file is out of date
@@ -7,7 +8,7 @@
 // A region sits between <!-- generated:NAME --> and <!-- /generated:NAME -->.
 // Everything outside those markers is written by hand and left alone.
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseTheme, checks, cvdReport, cvdVerdict, ownStatus, SWATCH_TOKENS, CVD_CLOSE } from "./contrast.mjs";
@@ -25,8 +26,19 @@ for (const [, name, blurb] of css.matchAll(/\/\*\s*([A-Z][a-z0-9]*) - ([^*\n]+?)
   if (palettes[name.toLowerCase()]) blurbs[name.toLowerCase()] = blurb;
 }
 
+// A readme on GitHub cannot carry inline styles, so each color is shown with a small SVG
+// chip in swatches/, named after its hex value. The grey edge keeps white and near-black
+// chips visible on either page background.
+const used = new Set();
+const chipFile = (hex) => `${hex.slice(1).toLowerCase()}.svg`;
+const chipSvg = (hex) => `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="${hex}" stroke="#808080" stroke-opacity="0.5"/></svg>\n`;
+function swatch(hex) {
+  used.add(hex);
+  return `<img src="swatches/${chipFile(hex)}" width="16" height="16" alt=""> \`${hex}\``;
+}
+
 function statusTable() {
-  const row = (k) => `| \`--tide-${k}\` | \`${palettes.tide.light[k]}\` | \`${palettes.tide.dark[k]}\` |`;
+  const row = (k) => `| \`--tide-${k}\` | ${swatch(palettes.tide.light[k])} | ${swatch(palettes.tide.dark[k])} |`;
   return ["| Token | Light | Dark |", "|-------|-------|------|", ...["ok", "warn", "danger"].map(row)].join("\n");
 }
 
@@ -39,7 +51,7 @@ function paletteSections() {
     const how = name === "tide" ? "Default, no attribute needed." : `\`data-tide-palette="${name}"\``;
     // palettes built for color vision deficiency carry their own status colors
     const tokens = ownStatus(palettes, name) ? [...SWATCH_TOKENS, "ok", "warn", "danger"] : SWATCH_TOKENS;
-    const rows = tokens.map((k) => `| \`--tide-${k}\` | \`${palettes[name].light[k]}\` | \`${palettes[name].dark[k]}\` |`);
+    const rows = tokens.map((k) => `| \`--tide-${k}\` | ${swatch(palettes[name].light[k])} | ${swatch(palettes[name].dark[k])} |`);
     return `### ${title(name)}
 
 ${blurb}${how}
@@ -130,4 +142,21 @@ for (const [file, parts] of Object.entries(regions)) {
     console.log(`${file}: updated`);
   }
 }
+// swatches/ holds exactly one chip for each color the readme shows
+const dir = join(root, "swatches");
+if (!check) mkdirSync(dir, { recursive: true });
+const want = new Map([...used].map((hex) => [chipFile(hex), chipSvg(hex)]));
+const have = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".svg")) : [];
+let changed = 0;
+for (const [file, svg] of want) {
+  if (have.includes(file) && readFileSync(join(dir, file), "utf8") === svg) continue;
+  changed++;
+  if (!check) writeFileSync(join(dir, file), svg);
+}
+for (const file of have.filter((f) => !want.has(f))) {
+  changed++;
+  if (!check) unlinkSync(join(dir, file));
+}
+console.log(`swatches/: ${changed ? (check ? "out of date" : "updated") : "up to date"} (${want.size} colors)`);
+if (check && changed) stale++;
 process.exitCode = stale ? 1 : 0;
