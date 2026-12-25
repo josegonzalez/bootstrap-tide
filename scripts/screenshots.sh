@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate screenshots/<palette>-<mode>.png from index.html with headless Chrome.
+# Regenerate docs/screenshots/<palette>-<mode>.png from index.html with headless Chrome.
 #
 #   scripts/screenshots.sh                 every palette, light and dark
 #   scripts/screenshots.sh harbor dune     only the named palettes
@@ -43,11 +43,11 @@ fi
 
 PROFILE="$(mktemp -d)"
 trap 'rm -rf "$PROFILE"' EXIT
-mkdir -p "$ROOT/screenshots"
+mkdir -p "$ROOT/docs/screenshots"
 
 for palette in $PALETTES; do
   for mode in light dark; do
-    out="$ROOT/screenshots/$palette-$mode.png"
+    out="$ROOT/docs/screenshots/$palette-$mode.png"
     "$CHROME_BIN" --headless=new --disable-gpu --hide-scrollbars --no-first-run \
       --user-data-dir="$PROFILE" --window-size="$WIDTH,$HEIGHT" --virtual-time-budget=8000 \
       --screenshot="$out" "file://$ROOT/index.html?palette=$palette&mode=$mode" > /dev/null 2>&1
@@ -55,6 +55,6 @@ for palette in $PALETTES; do
       echo "failed: $out" >&2
       exit 1
     fi
-    echo "wrote screenshots/$palette-$mode.png"
+    echo "wrote docs/screenshots/$palette-$mode.png"
   done
 done

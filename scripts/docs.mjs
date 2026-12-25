@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Rewrites the generated regions of README.md and WCAG.md from theme.css,
-// and the color chips in swatches/ that the readme's palette tables show.
+// Rewrites the generated regions of docs/palettes.md and docs/accessibility.md from
+// theme.css, and the color chips in docs/swatches/ that the palette tables show.
 //
 //   node scripts/docs.mjs          rewrite in place
 //   node scripts/docs.mjs --check  change nothing; exit 1 if a file is out of date
@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseTheme, checks, cvdReport, cvdVerdict, ownStatus, SWATCH_TOKENS, CVD_CLOSE } from "./contrast.mjs";
+import { parseTheme, checks, cvdVerdict, ownStatus, SWATCH_TOKENS } from "./contrast.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const css = readFileSync(join(root, "theme.css"), "utf8");
@@ -26,8 +26,8 @@ for (const [, name, blurb] of css.matchAll(/\/\*\s*([A-Z][a-z0-9]*) - ([^*\n]+?)
   if (palettes[name.toLowerCase()]) blurbs[name.toLowerCase()] = blurb;
 }
 
-// A readme on GitHub cannot carry inline styles, so each color is shown with a small SVG
-// chip in swatches/, named after its hex value. The grey edge keeps white and near-black
+// Markdown on GitHub cannot carry inline styles, so each color is shown with a small SVG
+// chip in docs/swatches/, named after its hex value. The grey edge keeps white and near-black
 // chips visible on either page background.
 const used = new Set();
 const chipFile = (hex) => `${hex.slice(1).toLowerCase()}.svg`;
@@ -45,14 +45,14 @@ function statusTable() {
 function paletteSections() {
   return names.map((name) => {
     for (const mode of ["light", "dark"]) {
-      if (!existsSync(join(root, "screenshots", `${name}-${mode}.png`))) console.warn(`missing screenshots/${name}-${mode}.png - run scripts/screenshots.sh`);
+      if (!existsSync(join(root, "docs", "screenshots", `${name}-${mode}.png`))) console.warn(`missing docs/screenshots/${name}-${mode}.png - run scripts/screenshots.sh`);
     }
     const blurb = blurbs[name] ? title(blurbs[name]) + ". " : "";
     const how = name === "tide" ? "Default, no attribute needed." : `\`data-tide-palette="${name}"\``;
     // palettes built for color vision deficiency carry their own status colors
     const tokens = ownStatus(palettes, name) ? [...SWATCH_TOKENS, "ok", "warn", "danger"] : SWATCH_TOKENS;
     const rows = tokens.map((k) => `| \`--tide-${k}\` | ${swatch(palettes[name].light[k])} | ${swatch(palettes[name].dark[k])} |`);
-    return `### ${title(name)}
+    return `## ${title(name)}
 
 ${blurb}${how}
 
@@ -77,24 +77,6 @@ function contrastSummary() {
   return `Contrast: **${total - passed} of ${total} checked pairs fail** (${shape})${problems.length ? `, and the checker reports ${problems.length} consistency problem(s)` : ""}. Run \`node scripts/contrast.mjs theme.css\` for the list.`;
 }
 
-function results() {
-  return each((name, mode, tokens) => {
-    const rows = checks(tokens).map((r) => `| ${r.label} | ${r.ratio.toFixed(2)} | ${r.min} | ${r.ok ? "pass" : "FAIL"} |`);
-    return `<details>
-<summary>${title(name)} ${mode}</summary>
-
-| Pair | Ratio | Minimum | Result |
-|------|-------|---------|--------|
-${rows.join("\n")}
-
-</details>`;
-  }).join("\n\n");
-}
-
-const cvd = each((name, mode, tokens) => ({ name, mode, ...cvdReport(tokens) }));
-// shared status colors are listed once, under Tide; palettes with their own are listed in full
-const cvdRows = cvd.flatMap((r) => r.pairs.filter((p) => r.name === "tide" || p.pair.includes("accent") || ownStatus(palettes, r.name)).map((p) => ({ ...r, ...p })));
-
 function cvdVerdictTable() {
   const rows = each((name, mode, tokens) => {
     const v = cvdVerdict(tokens);
@@ -103,22 +85,9 @@ function cvdVerdictTable() {
   return ["| Palette | Mode | Closest pair | Separation | Lightness only | Verdict |", "|---------|------|--------------|------------|----------------|---------|", ...rows].join("\n");
 }
 
-function cvdTable() {
-  const rows = cvdRows.map((p) => `| ${title(p.name)} | ${p.mode} | ${p.pair} | ${p.normal.toFixed(2)} | ${p.worst.value.toFixed(2)} (${p.worst.type}) | ${p.worst.value < CVD_CLOSE ? "close" : ""} |`);
-  return ["| Palette | Mode | Pair | Normal | Closest under simulation | Note |", "|---------|------|------|--------|--------------------------|------|", ...rows].join("\n");
-}
-
-function cvdSummary() {
-  const close = cvdRows.filter((p) => p.worst.value < CVD_CLOSE).length;
-  const lost = cvd.flatMap((r) => r.contrastFailures);
-  const text = lost.every((f) => f.min > 3) ? "all of them text pairs, " : "";
-  const lowest = lost.length ? `, ${text}the lowest at ${Math.min(...lost.map((f) => f.ratio)).toFixed(2)}:1` : "";
-  return `Of the ${cvdRows.length} pairs in the table below, ${close} are close (under ${CVD_CLOSE}) in at least one simulation. Rerunning the contrast checks on the simulated colors puts ${lost.length} pairs under their minimum${lowest}.`;
-}
-
 const regions = {
-  "README.md": { status: statusTable, palettes: paletteSections },
-  "WCAG.md": { "contrast-summary": contrastSummary, "cvd-verdict": cvdVerdictTable, "cvd-summary": cvdSummary, "cvd-table": cvdTable, results },
+  "docs/palettes.md": { status: statusTable, palettes: paletteSections },
+  "docs/accessibility.md": { "contrast-summary": contrastSummary, "cvd-verdict": cvdVerdictTable },
 };
 
 const check = process.argv.includes("--check");
@@ -142,8 +111,8 @@ for (const [file, parts] of Object.entries(regions)) {
     console.log(`${file}: updated`);
   }
 }
-// swatches/ holds exactly one chip for each color the readme shows
-const dir = join(root, "swatches");
+// docs/swatches/ holds exactly one chip for each color the palette tables show
+const dir = join(root, "docs", "swatches");
 if (!check) mkdirSync(dir, { recursive: true });
 const want = new Map([...used].map((hex) => [chipFile(hex), chipSvg(hex)]));
 const have = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".svg")) : [];
@@ -157,6 +126,6 @@ for (const file of have.filter((f) => !want.has(f))) {
   changed++;
   if (!check) unlinkSync(join(dir, file));
 }
-console.log(`swatches/: ${changed ? (check ? "out of date" : "updated") : "up to date"} (${want.size} colors)`);
+console.log(`docs/swatches/: ${changed ? (check ? "out of date" : "updated") : "up to date"} (${want.size} colors)`);
 if (check && changed) stale++;
 process.exitCode = stale ? 1 : 0;

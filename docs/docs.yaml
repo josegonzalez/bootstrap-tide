@@ -1,0 +1,8 @@
+docs:
+  - getting-started.md
+  - command-reference.md
+  - palettes.md
+  - components.md
+  - custom-palettes.md
+  - accessibility.md
+  - agent-prompt.md
